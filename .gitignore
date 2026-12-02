@@ -1,0 +1,15 @@
+# Python virtual environments
+.venv/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Logs and local editor state
+*.log
+.vscode/
