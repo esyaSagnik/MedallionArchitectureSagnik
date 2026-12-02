@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101821">
+    <title>Sierra Demand Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101821;
+        color: #eef4f1;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 15% 0%, #243a39 0, transparent 38rem),
+          #101821;
+      }
+
+      main {
+        width: min(100% - 32px, 980px);
+        margin: 0 auto;
+        padding: 48px 0 64px;
+      }
+
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #9de0c2;
+        font-size: 0.76rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 6vw, 3.4rem);
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+
+      .intro {
+        max-width: 610px;
+        margin: 14px 0 0;
+        color: #aab8bc;
+        line-height: 1.65;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        flex: 0 0 auto;
+        padding: 9px 13px;
+        border: 1px solid #34454c;
+        border-radius: 999px;
+        color: #c1ccca;
+        font-size: 0.82rem;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #829194;
+      }
+
+      .status[data-state="ok"] .dot { background: #75dbad; }
+      .status[data-state="error"] .dot { background: #ff8b79; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        padding: 24px;
+        border: 1px solid #2a3940;
+        border-radius: 18px;
+        background: rgb(24 35 43 / 92%);
+        box-shadow: 0 18px 50px rgb(0 0 0 / 14%);
+      }
+
+      .card-wide { grid-column: 1 / -1; }
+
+      h2 {
+        margin: 0;
+        font-size: 1.18rem;
+        letter-spacing: -0.02em;
+      }
+
+      .hint {
+        margin: 8px 0 20px;
+        color: #aab8bc;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      form { display: grid; gap: 14px; }
+      .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .forecast-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: #c7d2d0;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      input {
+        width: 100%;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid #394a50;
+        border-radius: 9px;
+        outline: none;
+        background: #121d24;
+        color: #f0f5f2;
+        font: inherit;
+      }
+
+      input:focus { border-color: #77d7ae; box-shadow: 0 0 0 3px rgb(119 215 174 / 13%); }
+
+      button {
+        justify-self: start;
+        padding: 10px 15px;
+        border: 0;
+        border-radius: 9px;
+        background: #9de0c2;
+        color: #10211c;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 750;
+      }
+
+      button:hover { background: #b7efd5; }
+      button:disabled { cursor: wait; opacity: 0.65; }
+
+      .result {
+        min-height: 24px;
+        margin: 14px 0 0;
+        color: #d3e2dc;
+        font-size: 0.9rem;
+      }
+
+      .error { color: #ff9a88; }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 20px;
+        border: 1px solid #2d3d44;
+        border-radius: 10px;
+      }
+
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: 11px 14px; border-bottom: 1px solid #2d3d44; }
+      th { color: #9de0c2; font-size: 0.78rem; font-weight: 700; }
+      td { color: #e1e9e5; font-variant-numeric: tabular-nums; }
+      tbody tr:last-child td { border-bottom: 0; }
+      .empty { color: #aab8bc; }
+
+      footer {
+        margin-top: 20px;
+        color: #829194;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 700px) {
+        main { padding-top: 32px; }
+        header { flex-direction: column; }
+        .grid { grid-template-columns: 1fr; }
+        .card-wide { grid-column: auto; }
+        .forecast-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 420px) {
+        .fields, .forecast-fields { grid-template-columns: 1fr; }
+        .card { padding: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">Sierra Academy · Day 1</p>
+          <h1>Demand Lab</h1>
+          <p class="intro">A small interface for trying the FastAPI endpoints running in your container.</p>
+        </div>
+        <div class="status" id="health-status" data-state="loading" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="health-label">Checking API</span>
+        </div>
+      </header>
+
+      <section class="grid" aria-label="API demos">
+        <article class="card">
+          <h2>Add two numbers</h2>
+          <p class="hint">Sends the values as query parameters to <code>POST /add</code>.</p>
+          <form id="add-form">
+            <div class="fields">
+              <label>First integer
+                <input name="a" type="number" step="1" value="12" required>
+              </label>
+              <label>Second integer
+                <input name="b" type="number" step="1" value="30" required>
+              </label>
+            </div>
+            <button type="submit">Add numbers</button>
+          </form>
+          <p class="result" id="add-result" aria-live="polite"></p>
+        </article>
+
+        <article class="card">
+          <h2>API health</h2>
+          <p class="hint">Check that the container is responding.</p>
+          <button id="health-button" type="button">Check again</button>
+          <p class="result" id="health-result" aria-live="polite"></p>
+        </article>
+
+        <article class="card card-wide">
+          <h2>Illustrative forecast</h2>
+          <p class="hint">Uses weekday adjustment factors for a teaching demo. This is not a prediction from the trained model.</p>
+          <form id="forecast-form">
+            <div class="fields forecast-fields">
+              <label>Product ID
+                <input name="product_id" type="text" maxlength="32" value="P004" required>
+              </label>
+              <label>Baseline daily demand
+                <input name="baseline_daily_demand" type="number" min="0.01" max="1000000" step="0.1" value="85" required>
+              </label>
+              <label>Number of days
+                <input name="days" type="number" min="1" max="30" step="1" value="7" required>
+              </label>
+              <label>Start date
+                <input name="start_date" type="date" required>
+              </label>
+            </div>
+            <button type="submit">Generate forecast</button>
+          </form>
+          <p class="result" id="forecast-result" aria-live="polite"></p>
+          <div class="table-wrap" id="forecast-table-wrap" hidden>
+            <table>
+              <thead><tr><th>Date</th><th>Illustrative demand</th></tr></thead>
+              <tbody id="forecast-rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer>Interactive API docs: <a href="/docs" style="color:#9de0c2">/docs</a></footer>
+    </main>
+
+    <script>
+      const healthStatus = document.getElementById("health-status");
+      const healthLabel = document.getElementById("health-label");
+      const healthResult = document.getElementById("health-result");
+
+      async function requestJson(url, options) {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || `Request failed (${response.status})`);
+        }
+        return data;
+      }
+
+      async function checkHealth() {
+        healthStatus.dataset.state = "loading";
+        healthLabel.textContent = "Checking API";
+        healthResult.textContent = "";
+        healthResult.classList.remove("error");
+        try {
+          const data = await requestJson("/health");
+          healthStatus.dataset.state = "ok";
+          healthLabel.textContent = "API online";
+          healthResult.textContent = `${data.service} · ${data.status}`;
+        } catch (error) {
+          healthStatus.dataset.state = "error";
+          healthLabel.textContent = "API unavailable";
+          healthResult.textContent = error.message;
+          healthResult.classList.add("error");
+        }
+      }
+
+      document.getElementById("health-button").addEventListener("click", checkHealth);
+
+      document.getElementById("add-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const result = document.getElementById("add-result");
+        const values = new FormData(event.currentTarget);
+        const query = new URLSearchParams({
+          a: values.get("a"),
+          b: values.get("b"),
+        });
+        result.classList.remove("error");
+        result.textContent = "Adding…";
+        try {
+          const data = await requestJson(`/add?${query}`, { method: "POST" });
+          result.textContent = `${data.a} + ${data.b} = ${data.sum}`;
+        } catch (error) {
+          result.classList.add("error");
+          result.textContent = error.message;
+        }
+      });
+
+      document.getElementById("forecast-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const result = document.getElementById("forecast-result");
+        const values = new FormData(event.currentTarget);
+        const payload = {
+          product_id: values.get("product_id"),
+          baseline_daily_demand: Number(values.get("baseline_daily_demand")),
+          days: Number(values.get("days")),
+          start_date: values.get("start_date"),
+        };
+        result.classList.remove("error");
+        result.textContent = "Calculating…";
+        document.getElementById("forecast-table-wrap").hidden = true;
+        try {
+          const data = await requestJson("/forecast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          document.getElementById("forecast-rows").replaceChildren(
+            ...data.forecasts.map((item) => {
+              const row = document.createElement("tr");
+              const dateCell = document.createElement("td");
+              const demandCell = document.createElement("td");
+              dateCell.textContent = item.date;
+              demandCell.textContent = item.predicted_demand.toLocaleString();
+              row.append(dateCell, demandCell);
+              return row;
+            }),
+          );
+          document.getElementById("forecast-table-wrap").hidden = false;
+          result.textContent = `${data.product_id} · ${data.forecasts.length} days · demo calculation`;
+        } catch (error) {
+          result.classList.add("error");
+          result.textContent = error.message;
+        }
+      });
+
+      const localToday = new Date();
+      localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+      document.querySelector('[name="start_date"]').value =
+        localToday.toISOString().slice(0, 10);
+      checkHealth();
+    </script>
+  </body>
+</html>
